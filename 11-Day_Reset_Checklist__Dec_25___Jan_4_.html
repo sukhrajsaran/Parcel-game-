@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>11-Day Reset Checklist (Dec 25 – Jan 4)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      background-color: #0b1220;
+    }
+    .touch-press:active { transform: scale(0.97); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .chk-box {
+      min-width: 26px;
+      min-height: 26px;
+    }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen pb-24 selection:bg-emerald-500 selection:text-slate-950">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3 shadow-lg">
+    <div class="max-w-lg mx-auto space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-emerald-400">11-Day Reset Checklist</h1>
+          <p class="text-[11px] text-slate-400 font-medium">Dec 25, 2026 – Jan 4, 2027 • 10 AM – 11 PM</p>
+        </div>
+        <button onclick="openResetModal()" class="text-[11px] font-bold px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700 touch-press min-h-[40px]">
+          Reset All
+        </button>
+      </div>
+      <!-- Overall 11-Day Progress Bar -->
+      <div class="space-y-1">
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="text-slate-400 font-medium">Overall 11-Day Progress</span>
+          <span id="overallPctText" class="font-extrabold text-emerald-400">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+          <div id="overallProgressBar" class="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden bg-emerald-600 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl border border-emerald-400/50">
+    Saved!
+  </div>
+
+  <!-- Non-blocking Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 max-w-xs w-full space-y-4 shadow-2xl">
+      <div>
+        <h3 class="text-base font-extrabold text-white">Reset 11-Day Progress?</h3>
+        <p class="text-xs text-slate-400 mt-1">This will clear all checked habits, tea counts, and nightly notes stored on this device.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="closeResetModal()" class="py-3 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold border border-slate-700 touch-press">Cancel</button>
+        <button onclick="confirmFullReset()" class="py-3 rounded-xl bg-rose-600 text-white text-xs font-bold touch-press">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: TODAY / 11-DAY CHECKLIST                           -->
+    <!-- ========================================================= -->
+    <section id="view-days" class="tab-view space-y-4">
+
+      <!-- Phase Badge + Horizontal Scrollable Day Selector -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span id="phasePill" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            Phase 1 • Decompress (Dec 25–28)
+          </span>
+          <span id="dayPctBadge" class="text-[11px] font-bold text-slate-300">0/8 done</span>
+        </div>
+        <div id="daySelector" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Day Card Container -->
+      <div id="dayCardContainer" class="space-y-4">
+        <!-- Populated dynamically -->
+      </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: WORKOUTS & BUILT-IN REST TIMER                     -->
+    <!-- ========================================================= -->
+    <section id="view-workouts" class="tab-view hidden space-y-4">
+      <!-- Sticky Rest Timer Card -->
+      <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 shadow-md space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Built-In Rest Timer</p>
+            <p id="timerDisplay" class="text-3xl font-extrabold font-mono text-white tracking-tight mt-0.5">00:45</p>
+          </div>
+          <button onclick="stopTimer()" class="px-4 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-bold min-h-[44px] touch-press">
+            Reset / Stop
+          </button>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="startTimer(30)" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold text-emerald-300 min-h-[44px] touch-press">30s</button>
+          <button onclick="startTimer(45)" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold text-amber-300 min-h-[44px] touch-press">45s</button>
+          <button onclick="startTimer(60)" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold text-sky-300 min-h-[44px] touch-press">60s</button>
+        </div>
+      </div>
+
+      <!-- Session A / B / C Reference Cards -->
+      <div id="workoutsRefContainer" class="space-y-3">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: TOOLKIT & 2-DAY BATCH DIET                         -->
+    <!-- ========================================================= -->
+    <section id="view-toolkit" class="tab-view hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-md">
+        <h2 class="text-sm font-extrabold text-emerald-400">Emotional & Workplace-Reset Toolkit</h2>
+
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-white">1. The 60-Second Transition</h3>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300">Work Stress</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Before walking inside after errands or thinking about work: unclench your jaw, drop your shoulders, and exhale longer than you inhale (<strong>4s in, 6–8s out × 5</strong>).
+          </p>
+          <button onclick="startTimer(60)" class="mt-2 w-full py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold min-h-[44px] touch-press">
+            Start 60-Second Reset Timer
+          </button>
+        </div>
+
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3.5 space-y-1">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-white">2. Scroll Replacement</h3>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300">Screen Time</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Keep a physical book, article queue, or calm music playlist on your home screen. Take 3 slow sighs before unlocking your phone out of habit.
+          </p>
+        </div>
+
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3.5 space-y-1">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-white">3. Patience Cue</h3>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300">Kid Duty</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            When bedtime gets hectic, lower your voice first. Slower, quieter speech signals safety to both you and your daughter.
+          </p>
+        </div>
+      </div>
+
+      <!-- 2-Day Batch Diet Rotations -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-md">
+        <div>
+          <h2 class="text-sm font-extrabold text-amber-400">Rotating 2-Day Batch Diet</h2>
+          <p class="text-[11px] text-slate-400 mt-0.5">Stays fresh 1–2 days • Reheat steaming hot (no cold solidified fats)</p>
+        </div>
+        <div class="space-y-2.5 text-xs">
+          <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3 space-y-1">
+            <p class="font-extrabold text-emerald-300">Rotation 1 — Warm & Comforting</p>
+            <p class="text-slate-300">Jeera rice or phulka + dal tadka / black chana + side of dahi; add sautéed spinach or bhindi for fiber.</p>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3 space-y-1">
+            <p class="font-extrabold text-amber-300">Rotation 2 — High-Protein Savoury</p>
+            <p class="text-slate-300">Chicken thigh & veggie curry/stew (thighs stay juicy reheated) + small portion of rice or roti.</p>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3 space-y-1">
+            <p class="font-extrabold text-sky-300">Rotation 3 — Quick Switch-Up</p>
+            <p class="text-slate-300">Chicken & spinach pasta (light olive oil/pesto, eaten hot) + cucumber/tomato side.</p>
+          </div>
+          <div class="bg-slate-800/40 border border-slate-800 rounded-xl p-3 text-slate-400">
+            <strong class="text-slate-200">Smart Snacks:</strong> Boiled eggs, roasted nuts/seeds, banana/kiwi/apple. Keep tea strictly to <strong>2–3 cups/day</strong>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Mobile Navigation Bar -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-3 py-1.5 shadow-2xl">
+    <div class="max-w-lg mx-auto grid grid-cols-3 gap-2">
+      <button onclick="switchTab('days')" id="nav-days" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-emerald-400 bg-slate-800/90 min-h-[48px] touch-press transition">
+        <span class="text-base">📅</span>
+        <span class="text-[10px] font-bold mt-0.5">Today / Days</span>
+      </button>
+      <button onclick="switchTab('workouts')" id="nav-workouts" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-slate-400 min-h-[48px] touch-press transition">
+        <span class="text-base">💪</span>
+        <span class="text-[10px] font-bold mt-0.5">Workouts</span>
+      </button>
+      <button onclick="switchTab('toolkit')" id="nav-toolkit" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-slate-400 min-h-[48px] touch-press transition">
+        <span class="text-base">🧠</span>
+        <span class="text-[10px] font-bold mt-0.5">Toolkit</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // =========================================================
+    // DATA: 11 DAYS, WORKOUT SESSIONS, ROTATIONS
+    // =========================================================
+    const SESSIONS = {
+      A: {
+        id: "A",
+        title: "Session A — Upper & Control",
+        duration: "25–35 min",
+        color: "emerald",
+        exercises: [
+          { name: "Pike or Incline Push-Ups", detail: "3 × 8–12 reps" },
+          { name: "Towel / Doorway Rows or Isometric Pulls", detail: "3 × 10–12 reps" },
+          { name: "Slow Triceps Dips (Chair / Couch)", detail: "3 × 8–12 reps" },
+          { name: "Hollow Body or Forearm Plank Hold", detail: "3 × 30–45 sec" }
+        ]
+      },
+      B: {
+        id: "B",
+        title: "Session B — Legs & Bracing",
+        duration: "25–35 min",
+        color: "amber",
+        exercises: [
+          { name: "Tempo Goblet / Bodyweight Squats", detail: "3 × 10–15 reps (3s down)" },
+          { name: "Reverse Lunges", detail: "3 × 8 reps / leg" },
+          { name: "Glute Bridges (2s pause at top)", detail: "3 × 12–15 reps" },
+          { name: "Calf Raises on Step", detail: "3 × 15–20 reps" }
+        ]
+      },
+      C: {
+        id: "C",
+        title: "Session C — De-Stress Mobility",
+        duration: "15–20 min",
+        color: "sky",
+        exercises: [
+          { name: "Cat-Cow Spine Flow", detail: "2 × 8 slow breaths" },
+          { name: "Doorway Chest Stretch", detail: "2 × 30s / side" },
+          { name: "90/90 Hip Switches", detail: "2 × 8 smooth switches" },
+          { name: "Wrist & Forearm Circles", detail: "60 sec gentle control" },
+          { name: "4-4-4-4 Box Breathing", detail: "4–5 rounds (eyes closed)" }
+        ]
+      },
+      WALK: {
+        id: "WALK",
+        title: "Light Rest / Yard Walk",
+        duration: "15 min",
+        color: "teal",
+        exercises: [
+          { name: "Easy Outdoor Yard / Street Walk", detail: "15 min relaxed pace" },
+          { name: "Long-Exhale Breathing (4s in, 6–8s out)", detail: "5 cycles at end of walk" }
+        ]
+      }
+    };
+
+    const DAYS = [
+      { id: 0, dayNum: 1, short: "25 Dec", dow: "Fri", full: "Day 1 • Fri 25 Dec", phase: 1, phaseLabel: "Phase 1 • Decompress (Dec 25–28)", session: "C", meal: "Rotation 1: Jeera rice/phulka + dal tadka + dahi + greens" },
+      { id: 1, dayNum: 2, short: "26 Dec", dow: "Sat", full: "Day 2 • Sat 26 Dec", phase: 1, phaseLabel: "Phase 1 • Decompress (Dec 25–28)", session: "A", meal: "Rotation 1: Jeera rice/phulka + black chana + dahi + greens" },
+      { id: 2, dayNum: 3, short: "27 Dec", dow: "Sun", full: "Day 3 • Sun 27 Dec", phase: 1, phaseLabel: "Phase 1 • Decompress (Dec 25–28)", session: "B", meal: "Rotation 2: Chicken thigh & veggie curry + rice/roti" },
+      { id: 3, dayNum: 4, short: "28 Dec", dow: "Mon", full: "Day 4 • Mon 28 Dec", phase: 1, phaseLabel: "Phase 1 • Decompress (Dec 25–28)", session: "C", meal: "Rotation 2: Chicken thigh & veggie curry + rice/roti" },
+      { id: 4, dayNum: 5, short: "29 Dec", dow: "Tue", full: "Day 5 • Tue 29 Dec", phase: 2, phaseLabel: "Phase 2 • Build Momentum (Dec 29–Jan 1)", session: "A", meal: "Rotation 3: Chicken & spinach pasta (eaten hot) + salad" },
+      { id: 5, dayNum: 6, short: "30 Dec", dow: "Wed", full: "Day 6 • Wed 30 Dec", phase: 2, phaseLabel: "Phase 2 • Build Momentum (Dec 29–Jan 1)", session: "C", meal: "Rotation 3: Chicken & spinach pasta (eaten hot) + salad" },
+      { id: 6, dayNum: 7, short: "31 Dec", dow: "Thu", full: "Day 7 • Thu 31 Dec", phase: 2, phaseLabel: "Phase 2 • Build Momentum (Dec 29–Jan 1)", session: "B", meal: "Rotation 1: Jeera rice/phulka + dal tadka + dahi + greens" },
+      { id: 7, dayNum: 8, short: "1 Jan",  dow: "Fri", full: "Day 8 • Fri 1 Jan",  phase: 2, phaseLabel: "Phase 2 • Build Momentum (Dec 29–Jan 1)", session: "WALK", meal: "Rotation 1: Jeera rice/phulka + black chana + dahi + greens" },
+      { id: 8, dayNum: 9, short: "2 Jan",  dow: "Sat", full: "Day 9 • Sat 2 Jan",  phase: 3, phaseLabel: "Phase 3 • Lock In 2027 (Jan 2–4)", session: "A", meal: "Rotation 2: Chicken thigh & veggie curry + rice/roti" },
+      { id: 9, dayNum: 10, short: "3 Jan", dow: "Sun", full: "Day 10 • Sun 3 Jan", phase: 3, phaseLabel: "Phase 3 • Lock In 2027 (Jan 2–4)", session: "B", meal: "Rotation 2: Chicken thigh & veggie curry + rice/roti" },
+      { id: 10, dayNum: 11, short: "4 Jan", dow: "Mon", full: "Day 11 • Mon 4 Jan", phase: 3, phaseLabel: "Phase 3 • Lock In 2027 (Jan 2–4)", session: "C", meal: "Rotation 3: Chicken & spinach pasta (eaten hot) • 2027 Lock-In" }
+    ];
+
+    const CHECK_ITEMS = [
+      { key: "m_hydrate", section: "morning", label: "Hydrate + Tea #1 + 5–10 min sunlight/yard walk" },
+      { key: "m_breakfast", section: "morning", label: "High-protein breakfast (eggs/nuts or oats/dahi)" },
+      { key: "f_lunch", section: "fuel", label: "Hot lunch eaten warm (no cold solidified fats)" },
+      { key: "f_dinner", section: "fuel", label: "Dinner + Dahi (easy digestion before night duty)" },
+      { key: "mv_done", section: "movement", label: "Completed modular movement / reset session" },
+      { key: "e_kid", section: "evening", label: "Flexible kid duty window (present, lower voice cue)" },
+      { key: "e_phone", section: "evening", label: "Phone charging outside bed zone (45 min scroll buffer)" },
+      { key: "e_breath", section: "evening", label: "5-min brain dump + 4-4-4-4 box breathing • Lights out 11 PM" }
+    ];
+
+    // =========================================================
+    // STATE & LOCALSTORAGE
+    // =========================================================
+    const STORE_KEY = "reset_11day_checklist_v1";
+    const defaultState = {
+      activeTab: "days",
+      activeDay: 0,
+      checks: {},   // { "0_m_hydrate": true }
+      tea: {},      // { "0": 2 }
+      notes: {},    // { "0": "..." }
+      expanded: {}  // { "0": true }
+    };
+
+    let state = defaultState;
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE_KEY));
+      if (saved && typeof saved === "object") {
+        state = { ...defaultState, ...saved };
+      }
+    } catch (e) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add("hidden"), 1800);
+    }
+
+    // =========================================================
+    // NAVIGATION & PROGRESS
+    // =========================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      document.querySelectorAll(".tab-view").forEach(el => el.classList.add("hidden"));
+      document.getElementById(`view-${tab}`).classList.remove("hidden");
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.remove("text-emerald-400", "bg-slate-800/90");
+        btn.classList.add("text-slate-400");
+      });
+      const activeBtn = document.getElementById(`nav-${tab}`);
+      activeBtn.classList.remove("text-slate-400");
+      activeBtn.classList.add("text-emerald-400", "bg-slate-800/90");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateOverallProgress() {
+      const total = DAYS.length * CHECK_ITEMS.length;
+      let done = 0;
+      for (let d = 0; d < DAYS.length; d++) {
+        for (const item of CHECK_ITEMS) {
+          if (state.checks[`${d}_${item.key}`]) done++;
+        }
+      }
+      const pct = Math.round((done / total) * 100);
+      document.getElementById("overallPctText").textContent = `${pct}% (${done}/${total})`;
+      document.getElementById("overallProgressBar").style.width = `${pct}%`;
+    }
+
+    // =========================================================
+    // TAB 1: DAY SELECTOR & CHECKLIST
+    // =========================================================
+    function selectDay(idx) {
+      state.activeDay = idx;
+      saveState();
+      renderDaysView();
+    }
+
+    function toggleCheck(dayIdx, key) {
+      const k = `${dayIdx}_${key}`;
+      state.checks[k] = !state.checks[k];
+      saveState();
+      updateOverallProgress();
+      renderDaysView();
+      if (state.checks[k]) showToast("✓ Habit checked");
+    }
+
+    function setTeaCount(dayIdx, count) {
+      const current = state.tea[dayIdx] || 0;
+      state.tea[dayIdx] = current === count ? count - 1 : count;
+      saveState();
+      renderDaysView();
+    }
+
+    function toggleExercises(dayIdx) {
+      state.expanded[dayIdx] = !state.expanded[dayIdx];
+      saveState();
+      renderDaysView();
+    }
+
+    function saveNote(dayIdx, value) {
+      state.notes[dayIdx] = value;
+      saveState();
+    }
+
+    function renderCheckRow(dayIdx, item) {
+      const checked = !!state.checks[`${dayIdx}_${item.key}`];
+      return `
+        <button onclick="toggleCheck(${dayIdx}, '${item.key}')" class="w-full text-left flex items-center gap-3 p-3 rounded-xl border transition touch-press min-h-[52px] ${
+          checked
+            ? "bg-emerald-950/35 border-emerald-500/40"
+            : "bg-slate-800/80 border-slate-700/80 hover:border-slate-600"
+        }">
+          <span class="chk-box rounded-lg border-2 flex items-center justify-center flex-shrink-0 transition ${
+            checked ? "bg-emerald-500 border-emerald-400 text-slate-950" : "border-slate-500 bg-slate-900"
+          }">
+            ${checked ? "✓" : ""}
+          </span>
+          <span class="text-xs sm:text-sm font-medium leading-snug ${checked ? "line-through text-slate-400" : "text-slate-100"}">
+            ${item.label}
+          </span>
+        </button>
+      `;
+    }
+
+    function renderDaysView() {
+      const dIdx = state.activeDay;
+      const day = DAYS[dIdx];
+      const sess = SESSIONS[day.session];
+      const teaCount = state.tea[dIdx] || 0;
+
+      // Day completion badge
+      const dayDone = CHECK_ITEMS.filter(i => state.checks[`${dIdx}_${i.key}`]).length;
+      document.getElementById("phasePill").textContent = day.phaseLabel;
+      document.getElementById("dayPctBadge").textContent = `${dayDone}/${CHECK_ITEMS.length} done`;
+
+      // Horizontal day pills
+      const sel = document.getElementById("daySelector");
+      sel.innerHTML = DAYS.map(d => {
+        const isActive = d.id === dIdx;
+        const doneCount = CHECK_ITEMS.filter(i => state.checks[`${d.id}_${i.key}`]).length;
+        const isFull = doneCount === CHECK_ITEMS.length;
+        return `
+          <button onclick="selectDay(${d.id})" class="flex-shrink-0 px-3.5 py-2.5 rounded-xl border text-center min-w-[70px] min-h-[54px] transition touch-press ${
+            isActive
+              ? "bg-emerald-500 text-slate-950 border-emerald-400 shadow-lg"
+              : isFull
+                ? "bg-emerald-950/40 text-emerald-300 border-emerald-500/40"
+                : "bg-slate-900 text-slate-300 border-slate-800"
+          }">
+            <div class="text-[10px] font-bold uppercase opacity-80">D${d.dayNum} • ${d.dow}</div>
+            <div class="text-xs font-extrabold mt-0.5">${d.short}</div>
+          </button>
+        `;
+      }).join("");
+
+      const morningItems = CHECK_ITEMS.filter(i => i.section === "morning");
+      const fuelItems = CHECK_ITEMS.filter(i => i.section === "fuel");
+      const movementItem = CHECK_ITEMS.find(i => i.section === "movement");
+      const eveningItems = CHECK_ITEMS.filter(i => i.section === "evening");
+      const isExpanded = !!state.expanded[dIdx];
+
+      const container = document.getElementById("dayCardContainer");
+      container.innerHTML = `
+        <!-- Active Day Title -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3 flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold text-white">${day.full}</h2>
+            <p class="text-[11px] text-slate-400">${day.id === 10 ? "Final Day • Lock In 2027 Habits" : "10 AM Wake • Flexible Kid Duty • 11 PM Sleep"}</p>
+          </div>
+          <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-800 text-emerald-400 border border-slate-700">${dayDone}/8</span>
+        </div>
+
+        <!-- 1. Morning Anchor -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-400">🌅 Morning Anchor (10:00–11:15 AM)</h3>
+          </div>
+          <div class="space-y-2">
+            ${morningItems.map(i => renderCheckRow(dIdx, i)).join("")}
+          </div>
+        </div>
+
+        <!-- 2. Fuel & 3-Cup Tea Tracker -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">🍲 Fuel & Tea Tracker</h3>
+
+          <!-- Tea Counter (Max 3 cups) -->
+          <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-200">Daily Tea Counter (Max 2–3, before 5 PM)</span>
+              <span class="text-xs font-extrabold ${teaCount >= 3 ? "text-amber-400" : "text-emerald-400"}">${teaCount}/3</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              ${[1, 2, 3].map(n => `
+                <button onclick="setTeaCount(${dIdx}, ${n})" class="py-2.5 rounded-xl border text-xs font-bold min-h-[44px] transition touch-press ${
+                  teaCount >= n
+                    ? "bg-amber-500/25 border-amber-400 text-amber-200"
+                    : "bg-slate-900 border-slate-700 text-slate-400"
+                }">
+                  ☕ Cup ${n}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <!-- Specific 2-Day Batch Meal -->
+          <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 text-xs">
+            <span class="text-[10px] font-bold uppercase text-amber-400">Today's 2-Day Batch Meal</span>
+            <p class="text-slate-200 font-medium mt-0.5">${day.meal}</p>
+          </div>
+
+          <div class="space-y-2">
+            ${fuelItems.map(i => renderCheckRow(dIdx, i)).join("")}
+          </div>
+        </div>
+
+        <!-- 3. Movement / Reset -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-400">🏃 Movement / Reset (3:30–4:30 PM)</h3>
+              <p class="text-sm font-extrabold text-white mt-1">${sess.title}</p>
+              <p class="text-[11px] text-slate-400">${sess.duration} • Slide earlier if bedtime duty runs long</p>
+            </div>
+            <button onclick="toggleExercises(${dIdx})" class="flex-shrink-0 text-[11px] font-bold px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sky-300 min-h-[44px] touch-press">
+              ${isExpanded ? "Hide" : "View Exercises"}
+            </button>
+          </div>
+
+          ${isExpanded ? `
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 space-y-1.5 text-xs">
+              ${sess.exercises.map(ex => `
+                <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-800/70 last:border-0">
+                  <span class="text-slate-200 font-medium">${ex.name}</span>
+                  <span class="text-emerald-400 font-bold text-right flex-shrink-0">${ex.detail}</span>
+                </div>
+              `).join("")}
+              <button onclick="switchTab('workouts')" class="mt-2 w-full py-2.5 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-300 text-xs font-bold min-h-[44px] touch-press">
+                Open Rest Timer (30s / 45s / 60s)
+              </button>
+            </div>
+          ` : ""}
+
+          ${renderCheckRow(dIdx, movementItem)}
+        </div>
+
+        <!-- 4. Evening & Mind -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-purple-300">🌙 Evening & Mind (8:30–11:00 PM)</h3>
+          <div class="space-y-2">
+            ${eveningItems.map(i => renderCheckRow(dIdx, i)).join("")}
+          </div>
+        </div>
+
+        <!-- 5. Nightly Reflection / Brain Dump -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">📝 Nightly Reflection / Brain Dump</h3>
+            <span class="text-[10px] text-slate-500 font-medium">Auto-saved</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Prompt: "What can I leave at work tomorrow?" or a quick patience win.</p>
+          <textarea
+            rows="3"
+            oninput="saveNote(${dIdx}, this.value)"
+            placeholder="Write a line or two to clear your head before sleep..."
+            class="w-full bg-slate-950/70 border border-slate-700 rounded-xl p-3 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+          >${(state.notes[dIdx] || "").replace(/</g, "&lt;")}</textarea>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // TAB 2: WORKOUTS REFERENCE & REST TIMER
+    // =========================================================
+    function renderWorkoutsView() {
+      const container = document.getElementById("workoutsRefContainer");
+      const order = ["A", "B", "C"];
+      container.innerHTML = order.map(k => {
+        const s = SESSIONS[k];
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5 shadow-md">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-white">${s.title}</h3>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-emerald-400 border border-slate-700">${s.duration}</span>
+            </div>
+            <div class="space-y-1.5 text-xs">
+              ${s.exercises.map(ex => `
+                <div class="flex items-center justify-between gap-2 bg-slate-800/70 border border-slate-700/70 rounded-xl px-3 py-2.5">
+                  <span class="text-slate-100 font-medium">${ex.name}</span>
+                  <span class="text-amber-300 font-bold flex-shrink-0">${ex.detail}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    let timerInt = null;
+    let timeLeft = 45;
+
+    function updateTimerUI() {
+      const m = String(Math.floor(timeLeft / 60)).padStart(2, "0");
+      const s = String(timeLeft % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+    }
+
+    function startTimer(secs) {
+      clearInterval(timerInt);
+      timeLeft = secs;
+      updateTimerUI();
+      showToast(`⏱️ Timer started: ${secs}s`);
+      timerInt = setInterval(() => {
+        timeLeft--;
+        updateTimerUI();
+        if (timeLeft <= 0) {
+          clearInterval(timerInt);
+          showToast("✅ Time's up! Back to it.");
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(timerInt);
+      timeLeft = 45;
+      updateTimerUI();
+    }
+
+    // =========================================================
+    // RESET MODAL
+    // =========================================================
+    function openResetModal() {
+      document.getElementById("resetModal").classList.remove("hidden");
+    }
+    function closeResetModal() {
+      document.getElementById("resetModal").classList.add("hidden");
+    }
+    function confirmFullReset() {
+      localStorage.removeItem(STORE_KEY);
+      state = { activeTab: "days", activeDay: 0, checks: {}, tea: {}, notes: {}, expanded: {} };
+      saveState();
+      closeResetModal();
+      updateOverallProgress();
+      renderDaysView();
+      showToast("All progress reset");
+    }
+
+    // =========================================================
+    // INIT
+    // =========================================================
+    window.onload = function () {
+      updateOverallProgress();
+      renderDaysView();
+      renderWorkoutsView();
+      switchTab(state.activeTab || "days");
+    };
+  </script>
+</body>
+</html>
